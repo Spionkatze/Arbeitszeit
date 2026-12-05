@@ -1,5 +1,5 @@
 // Hält die App offline verfügbar. Bei jeder neuen Version CACHE hochzählen.
-const CACHE = 'arbeitszeit-v1';
+const CACHE = 'arbeitszeit-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'xlsx.full.min.js', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

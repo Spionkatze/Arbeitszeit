@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1e293b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,7 +24,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:pan-x pan-y}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+#app{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;scrollbar-width:none;padding-bottom:env(safe-area-inset-bottom)}
+#app::-webkit-scrollbar{display:none;width:0;height:0}
 h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
 .band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
 .wrap{max-width:1100px;margin:0 auto}
@@ -50,7 +53,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--co2);outline-of
 .primary.go{background:#15803d;border-color:#15803d}
 .primary.go:hover{background:#116a33;border-color:#116a33}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ghost{background:transparent}
+.ghost{background:var(--card);border-color:light-dark(#c5cde3,#33406a);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.07),0 3px 8px rgba(15,23,42,.05);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.ghost svg{width:18px;height:18px;flex:none;fill:none;stroke:light-dark(#15803d,#4ade80);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ghost:active{background:var(--zone);box-shadow:none}
+@media(hover:hover){.ghost:hover{border-color:light-dark(#94a3c4,#46548a)}}
+@media(max-width:480px){.ghost{flex-direction:column;gap:4px;padding:10px 8px;font-size:15px}}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .kpi{background:var(--card);padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px}
 .kpi .num{font-size:clamp(28px,4vw,40px);font-weight:600;line-height:1.1;white-space:nowrap}
@@ -93,6 +100,7 @@ td.act button{min-height:36px;padding:4px 10px;font-size:14px}
 </style>
 </head>
 <body>
+<div id="app">
 <header class="strip"><div class="wrap"><h1>Arbeitszeit</h1><span id="today"></span></div></header>
 
 <section class="band clock"><div class="wrap cgrid">
@@ -109,8 +117,8 @@ td.act button{min-height:36px;padding:4px 10px;font-size:14px}
       <button id="bStop">Beenden</button>
     </div>
     <div class="row2">
-      <button class="ghost" id="bAdd">+ Zeit nachtragen</button>
-      <button class="ghost" id="bXlsx">Excel exportieren</button>
+      <button class="ghost" id="bAdd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Zeit nachtragen</button>
+      <button class="ghost" id="bXlsx"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>Excel exportieren</button>
     </div>
   </div>
 </div></section>
@@ -140,6 +148,7 @@ td.act button{min-height:36px;padding:4px 10px;font-size:14px}
     </div>
   </div>
 </div></section>
+</div>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dTitle">
   <form class="dlg" id="form">
@@ -373,6 +382,7 @@ $('store').textContent='Deine Zeiten werden nur auf diesem Gerät gespeichert. E
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('storage',e=>{if(e.key===LS){loadLocal();render()}});
+for(const g of ['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
 }
 </script>
 </body>
