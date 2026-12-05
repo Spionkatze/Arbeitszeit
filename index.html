@@ -380,7 +380,15 @@ let lastDay=sod(new Date()).getTime();setInterval(()=>{const d=sod(new Date()).g
 
 $('store').textContent='Deine Zeiten werden nur auf diesem Gerät gespeichert. Exportiere ab und zu die Excel-Datei als Sicherung.';
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Updates: beim Öffnen und beim Zurückkehren in die App nach einer neuen Version schauen und dann einmal neu laden
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded&&!$('ov').classList.contains('on')){reloaded=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    reg.update().catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }).catch(()=>{});
+}
 addEventListener('storage',e=>{if(e.key===LS){loadLocal();render()}});
 for(const g of ['gesturestart','gesturechange'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
 }
